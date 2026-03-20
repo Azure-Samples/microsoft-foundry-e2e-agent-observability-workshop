@@ -14,6 +14,7 @@ START → llm_call → should_continue? ─→ tools → llm_call (loop)
 - Python 3.11+
 - Azure subscription with an AI Foundry project
 - Model deployment (default: `gpt-4.1-mini`)
+- Foundry Agent Service access (`azd` CLI installed)
 
 ## Quick Start
 
@@ -57,5 +58,5 @@ contoso-travel-lg/
 └── data/
     ├── flights.csv    # Flight inventory
     ├── hotels.csv     # Hotel inventory
-    └── car_rentals.csv# Car rental inventory
+    └── car_rentals.csv  # Car rental inventory
 ```

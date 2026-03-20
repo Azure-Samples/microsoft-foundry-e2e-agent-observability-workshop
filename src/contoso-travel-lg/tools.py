@@ -46,7 +46,7 @@ def search_car_rentals(city: str = "", car_type: str = "") -> str:
         results = results[results["city"].str.lower().str.contains(city.lower())]
     if car_type:
         results = results[results["car_type"].str.lower() == car_type.lower()]
-    results = results[results["available"] == True]
+    results = results[results["available"]]
     if results.empty:
         return json.dumps({"message": "No car rentals found matching your criteria."})
     return results.head(5).to_json(orient="records", indent=2)

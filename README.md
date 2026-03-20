@@ -6,8 +6,6 @@ Want to build trustworthy agentic solutions? You need end-to-end observability a
 
 <br/>
 
-<!-- TODO: Revise abstract to be more actionable -->
-
 ## Application Scenario
 
 This workshop uses a **Contoso Travel** scenario to ground every lab in a realistic use case. Contoso Travel is a mid-size travel agency whose team of human advisors can no longer keep up with the volume of customer inquiries. They need an AI-powered travel assistant — a system of intelligent agents that can search real inventory, make personalized recommendations, and plan multi-leg trips just like their best human advisors.
@@ -75,7 +73,7 @@ This workshop is setup for _self-guided learning using your own Azure subscripti
 
 ## Relevant Resources 
 
-The Microsoft Foundry Control Plane giving you centralized control and oversight over your AI agent fleet - from planning ("Discover") to prototoype ("Build") to production ("Operate") stages of your workflow. As shown in the figure, it combines capabilities for _security, compliance, fleet management and observablity_ into a unified role-aware management interface accessed through the Microsoft Foundry portal.  In this workshop, we focus mostly on the _Observability_ features (tracing, evaluations, metrics) and explore related aspects like _red teaming_ that contribute to other capabilities like Security and Compliance.
+The Microsoft Foundry Control Plane giving you centralized control and oversight over your AI agent fleet - from planning ("Discover") to prototype ("Build") to production ("Operate") stages of your workflow. As shown in the figure, it combines capabilities for _security, compliance, fleet management and observability_ into a unified role-aware management interface accessed through the Microsoft Foundry portal.  In this workshop, we focus mostly on the _Observability_ features (tracing, evaluations, metrics) and explore related aspects like _red teaming_ that contribute to other capabilities like Security and Compliance.
 
 
 
