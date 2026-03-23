@@ -8,6 +8,11 @@ opentelemetry-sdk
 azure-core-tracing-opentelemetry
 azure-monitor-opentelemetry
 
+# Jupyter notebook runtime
+ipykernel
+ipywidgets
+jupyter
+
 # Data
 pandas
 
@@ -15,7 +20,7 @@ pandas
 azure-ai-agentserver-agentframework==1.0.0b16
 
 # Hosted Agents — LangGraph
-azure-ai-agentserver-langgraph==1.0.0b12
+azure-ai-agentserver-langgraph==1.0.0b16
 langgraph
 langchain-core
 langchain-openai

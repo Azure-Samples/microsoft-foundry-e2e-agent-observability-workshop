@@ -33,11 +33,14 @@ This workshop implements the same Contoso Travel scenario three different ways. 
 
 | Approach | Folder | What You Build | Best For |
 |----------|--------|---------------|----------|
-| **Prompted Agents** | `1-prompted-agents/` | Agents defined via SDK instructions + function tools | Fastest path — no custom hosting, learn core observability concepts |
+| **Prompted Agents** | `1-prompt-agents/` | Agents defined via SDK instructions + function tools | Fastest path — no custom hosting, learn core observability concepts |
 | **Hosted Agents (MAF)** | `2-hosted-agents-maf/` | Custom Python agents with in-process tools | Full control — custom business logic, ML models, direct data access |
 | **Hosted Agents (LangGraph)** | `3-hosted-agents-langgraph/` | Declarative graph-based agents with conditional routing | Visual control flow — graph topology visible in traces |
 
-> **Key insight:** Evaluation and red teaming work identically across all three approaches — they test external behavior through the Responses API. Tracing is where the approaches differ, giving progressively deeper visibility from prompted → MAF → LangGraph.
+
+> **Key insight:** 
+> Evaluation and red teaming work identically across all three approaches — they test external behavior through the Responses API. 
+> Tracing is where the approaches differ, giving progressively deeper visibility from prompted → MAF → LangGraph.
 
 ---
 
@@ -58,13 +61,13 @@ Complete this first regardless of which path you choose.
 
 | Step | What You Do | Notebook | ~Time |
 |:-----|:------------|:---------|:------|
-| A.1 | Install SDK, validate environment, explore sample data | [Lab 01 — Setup](notebooks/1-prompted-agents/lab-01-setup.ipynb) | 10 min |
-| A.2 | Create your first prompted agent (Contoso Travel concierge) | [Lab 02 — Agent](notebooks/1-prompted-agents/lab-02-agent.ipynb) | 10 min |
-| A.3 | Add function tools for flight, hotel, and car rental search | [Lab 03a — Tools](notebooks/1-prompted-agents/lab-03a-tools.ipynb) | 10 min |
-| A.4 | Orchestrate specialist agents into a multi-agent workflow | [Lab 03b — Workflow](notebooks/1-prompted-agents/lab-03b-workflow.ipynb) | 10 min |
-| A.5 | Instrument with OpenTelemetry tracing (console + Azure Monitor) | [Lab 04 — Tracing](notebooks/1-prompted-agents/lab-04-tracing.ipynb) | 10 min |
-| A.6 | Run quality and safety evaluations at scale | [Lab 05 — Evaluation](notebooks/1-prompted-agents/lab-05-evaluation.ipynb) | 15 min |
-| A.7 | Red-team with adversarial attacks (jailbreak, crescendo) | [Lab 06 — Red Teaming](notebooks/1-prompted-agents/lab-06-redteam.ipynb) | 10 min |
+| A.1 | Install SDK, validate environment, explore sample data | [Lab 01 — Setup](notebooks/1-prompt-agents/lab-01-setup.ipynb) | 10 min |
+| A.2 | Create your first prompted agent (Contoso Travel concierge) | [Lab 02 — Agent](notebooks/1-prompt-agents/lab-02-agent.ipynb) | 10 min |
+| A.3 | Add function tools for flight, hotel, and car rental search | [Lab 03a — Tools](notebooks/1-prompt-agents/lab-03a-tools.ipynb) | 10 min |
+| A.4 | Orchestrate specialist agents into a multi-agent workflow | [Lab 03b — Workflow](notebooks/1-prompt-agents/lab-03b-workflow.ipynb) | 10 min |
+| A.5 | Instrument with OpenTelemetry tracing (console + Azure Monitor) | [Lab 04 — Tracing](notebooks/1-prompt-agents/lab-04-tracing.ipynb) | 10 min |
+| A.6 | Run quality and safety evaluations at scale | [Lab 05 — Evaluation](notebooks/1-prompt-agents/lab-05-evaluation.ipynb) | 15 min |
+| A.7 | Red-team with adversarial attacks (jailbreak, crescendo) | [Lab 06 — Red Teaming](notebooks/1-prompt-agents/lab-06-redteam.ipynb) | 10 min |
 
 ---
 

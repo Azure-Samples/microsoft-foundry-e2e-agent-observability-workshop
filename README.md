@@ -35,7 +35,7 @@ This workshop implements the Contoso Travel scenario using **three different app
 
 | Approach | Folder | Framework | Best For |
 |----------|--------|-----------|----------|
-| **Prompted Agents** | `1-prompted-agents/` | Azure AI Projects SDK | Simple agents defined via instructions + tools, no custom hosting |
+| **Prompted Agents** | `1-prompt-agents/` | Azure AI Projects SDK | Simple agents defined via instructions + tools, no custom hosting |
 | **Hosted Agents (MAF)** | `2-hosted-agents-maf/` | Microsoft Agent Framework | Custom Python agents with in-process tools, business logic, ML models |
 | **Hosted Agents (LangGraph)** | `3-hosted-agents-langgraph/` | LangGraph + Foundry Adapter | Declarative graph-based agents with visual control flow and conditional routing |
 
@@ -85,7 +85,7 @@ Explore these resources to learn more:
 1. [Evaluations Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/built-in-evaluators?view=foundry) - learn about support for built-in and custom evaluators for quality, safety & agentic performance
 1. [Red Teaming Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent?view=foundry) - learn about support for adversarial testing for targeted risk categories & attack strategies
 
-![FCP](./docs/assets/foundry-control-plane.png)
+![FCP](./labs/assets/foundry-control-plane.png)
 
 ## Contributing
 

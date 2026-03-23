@@ -57,9 +57,17 @@ else
     echo -e "${YELLOW}  ⚠ Not logged in to Azure CLI.${NC}"
     echo -e "${YELLOW}    Running 'az login --use-device-code'...${NC}"
     echo ""
-    az login --use-device-code
+    az login --use-device-code || true
     echo ""
+    if ! az account show &> /dev/null; then
+        echo -e "${RED}  ✗ Azure login failed. Please try again.${NC}"
+        exit 1
+    fi
+    ACCOUNT_NAME=$(az account show --query "user.name" -o tsv 2>/dev/null || echo "unknown")
+    SUBSCRIPTION_NAME=$(az account show --query "name" -o tsv 2>/dev/null || echo "unknown")
     echo -e "${GREEN}  ✓ Login successful!${NC}"
+    echo -e "${GREEN}  ✓ Logged in as: ${ACCOUNT_NAME}${NC}"
+    echo -e "${GREEN}  ✓ Subscription: ${SUBSCRIPTION_NAME}${NC}"
 fi
 
 # ────────────────────────────────────────────────────────────
@@ -79,6 +87,15 @@ if [ ! -f "${ENV_FILE}" ]; then
     echo -e "${GREEN}  ✓ Created .env from sample.env${NC}"
 else
     echo -e "${GREEN}  ✓ .env already exists (will update empty values)${NC}"
+    # Ensure any new keys from sample.env are present in existing .env
+    while IFS='=' read -r key value; do
+        [[ "${key}" =~ ^#.*$ ]] && continue
+        [[ -z "${key}" ]] && continue
+        if ! grep -q "^${key}=" "${ENV_FILE}" 2>/dev/null; then
+            echo "${key}=${value}" >> "${ENV_FILE}"
+            echo -e "${GREEN}  + Added new key: ${key}${NC}"
+        fi
+    done < <(grep "^[A-Z]" "${SAMPLE_FILE}")
 fi
 
 # ────────────────────────────────────────────────────────────
@@ -87,6 +104,10 @@ fi
 set_env_if_empty() {
     local key="$1"
     local value="$2"
+    # Ensure the key exists in .env (append if missing)
+    if ! grep -q "^${key}=" "${ENV_FILE}" 2>/dev/null; then
+        echo "${key}=" >> "${ENV_FILE}"
+    fi
     local current
     current=$(grep "^${key}=" "${ENV_FILE}" | cut -d'=' -f2-)
     if [ -z "${current}" ] && [ -n "${value}" ]; then
@@ -103,52 +124,54 @@ set_env_if_empty() {
 }
 
 # ────────────────────────────────────────────────────────────
-#  Step 3: Discover subscription & resource group
+#  Step 3: Get resource group from user & subscription info
 # ────────────────────────────────────────────────────────────
 echo ""
-echo -e "${BLUE}[3/5]${NC} Discovering Azure resources..."
+echo -e "${BLUE}[3/5]${NC} Azure resource configuration..."
 
 # Get subscription ID
 SUB_ID=$(az account show --query "id" -o tsv 2>/dev/null || echo "")
 set_env_if_empty "AZURE_SUBSCRIPTION_ID" "${SUB_ID}" || true
 
-# Try to find AI Services / Foundry resources
+# Ask user to enter the resource group name
 echo ""
-echo -e "${BLUE}[4/5]${NC} Looking for AI Services accounts and Foundry projects..."
+read -rp "  Enter your Azure resource group name: " SELECTED_RG
 
-# Find Azure AI Services accounts (type: Microsoft.CognitiveServices/accounts with kind=AIServices)
-AI_ACCOUNTS=$(az resource list \
-    --resource-type "Microsoft.CognitiveServices/accounts" \
-    --query "[?kind=='AIServices' || kind=='OpenAI'].{name:name, rg:resourceGroup, location:location}" \
-    -o json 2>/dev/null || echo "[]")
+if [ -z "${SELECTED_RG}" ]; then
+    echo -e "${RED}  ✗ Resource group name cannot be empty.${NC}"
+    exit 1
+fi
 
-ACCOUNT_COUNT=$(echo "${AI_ACCOUNTS}" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo "0")
+# Validate the resource group exists
+if ! az group show --name "${SELECTED_RG}" &>/dev/null; then
+    echo -e "${RED}  ✗ Resource group '${SELECTED_RG}' not found in subscription '${SUBSCRIPTION_NAME}'.${NC}"
+    echo -e "${RED}    Check the name and make sure you're logged in to the correct subscription.${NC}"
+    exit 1
+fi
 
-if [ "${ACCOUNT_COUNT}" -eq "0" ]; then
-    echo -e "${YELLOW}  ⚠ No AI Services accounts found in subscription.${NC}"
+echo -e "${GREEN}  ✓ Using resource group: ${SELECTED_RG}${NC}"
+set_env_if_empty "AZURE_RESOURCE_GROUP" "${SELECTED_RG}" || true
+
+# Discover AI Services / Foundry resources in the selected resource group
+echo ""
+echo -e "${BLUE}[4/5]${NC} Discovering resources in ${SELECTED_RG}..."
+
+# ── Find AI Services account ──
+ACCOUNT_NAME=$(az cognitiveservices account list \
+    --resource-group "${SELECTED_RG}" \
+    --query "[?kind=='AIServices' || kind=='OpenAI'] | [0].name" \
+    -o tsv 2>/dev/null || echo "")
+
+if [ -z "${ACCOUNT_NAME}" ]; then
+    echo -e "${YELLOW}  ⚠ No AI Services accounts found in resource group '${SELECTED_RG}'.${NC}"
     echo -e "${YELLOW}    Create a Foundry project first (see Lab 00).${NC}"
-elif [ "${ACCOUNT_COUNT}" -ge "1" ]; then
-    # Use the first account found (or let user pick if multiple)
-    ACCOUNT_NAME=$(echo "${AI_ACCOUNTS}" | python3 -c "import sys,json; print(json.load(sys.stdin)[0]['name'])" 2>/dev/null)
-    ACCOUNT_RG=$(echo "${AI_ACCOUNTS}" | python3 -c "import sys,json; print(json.load(sys.stdin)[0]['rg'])" 2>/dev/null)
+else
+    echo -e "${GREEN}  ✓ AI Services account: ${ACCOUNT_NAME}${NC}"
 
-    if [ "${ACCOUNT_COUNT}" -gt "1" ]; then
-        echo -e "${YELLOW}  ℹ Found ${ACCOUNT_COUNT} AI Services accounts. Using first: ${ACCOUNT_NAME}${NC}"
-        echo "    (Edit .env manually if you need a different one)"
-    else
-        echo -e "${GREEN}  ✓ Found AI Services account: ${ACCOUNT_NAME}${NC}"
-    fi
-
-    set_env_if_empty "AZURE_RESOURCE_GROUP" "${ACCOUNT_RG}" || true
-
-    # Build the MODEL_ENDPOINT from the account
-    ENDPOINT_BASE="https://${ACCOUNT_NAME}.services.ai.azure.com"
-    set_env_if_empty "MODEL_ENDPOINT" "${ENDPOINT_BASE}" || true
-
-    # Try to get an API key
+    # ── Get API key ──
     API_KEY=$(az cognitiveservices account keys list \
         --name "${ACCOUNT_NAME}" \
-        --resource-group "${ACCOUNT_RG}" \
+        --resource-group "${SELECTED_RG}" \
         --query "key1" -o tsv 2>/dev/null || echo "")
     if [ -n "${API_KEY}" ]; then
         set_env_if_empty "MODEL_API_KEY" "${API_KEY}" || true
@@ -156,44 +179,143 @@ elif [ "${ACCOUNT_COUNT}" -ge "1" ]; then
         echo -e "${YELLOW}  ⚠ Could not retrieve API key (check permissions)${NC}"
     fi
 
-    # Try to find the project endpoint
-    # The project endpoint follows the pattern: https://<account>.services.ai.azure.com/api/projects/<project>
-    # Try to discover projects via the AI Services account
-    PROJECTS=$(az resource list \
-        --resource-type "Microsoft.MachineLearningServices/workspaces" \
-        --resource-group "${ACCOUNT_RG}" \
-        --query "[?kind=='Project'].{name:name}" \
-        -o json 2>/dev/null || echo "[]")
+    # ── Find Foundry project via cognitiveservices account projects ──
+    PROJECT_NAME=""
+    PROJECT_ENDPOINT=""
+    PROJECT_ENDPOINTS=$(az cognitiveservices account project list \
+        --name "${ACCOUNT_NAME}" \
+        --resource-group "${SELECTED_RG}" \
+        --query '[].properties.endpoints."AI Foundry API"' -o tsv 2>/dev/null || echo "")
 
-    PROJECT_COUNT=$(echo "${PROJECTS}" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo "0")
-
-    if [ "${PROJECT_COUNT}" -ge "1" ]; then
-        PROJECT_NAME=$(echo "${PROJECTS}" | python3 -c "import sys,json; print(json.load(sys.stdin)[0]['name'])" 2>/dev/null)
-        PROJECT_ENDPOINT="${ENDPOINT_BASE}/api/projects/${PROJECT_NAME}"
-        echo -e "${GREEN}  ✓ Found Foundry project: ${PROJECT_NAME}${NC}"
+    if [ -n "${PROJECT_ENDPOINTS}" ]; then
+        PROJECT_COUNT=$(echo "${PROJECT_ENDPOINTS}" | wc -l)
+        if [ "${PROJECT_COUNT}" -eq 1 ]; then
+            PROJECT_ENDPOINT=$(echo "${PROJECT_ENDPOINTS}" | head -1)
+            PROJECT_ENDPOINT="${PROJECT_ENDPOINT%/}"
+            echo -e "${GREEN}  ✓ Foundry project endpoint: ${PROJECT_ENDPOINT}${NC}"
+        else
+            echo -e "${YELLOW}  Multiple projects found:${NC}"
+            echo "${PROJECT_ENDPOINTS}" | while read -r p; do echo "     • $p"; done
+            read -rp "  Enter the full project endpoint to use: " PROJECT_ENDPOINT
+            PROJECT_ENDPOINT="${PROJECT_ENDPOINT%/}"
+        fi
+        # Extract project name from endpoint (last path segment)
+        PROJECT_NAME=$(basename "${PROJECT_ENDPOINT}")
         set_env_if_empty "AZURE_AI_PROJECT_ENDPOINT" "${PROJECT_ENDPOINT}" || true
     else
-        echo -e "${YELLOW}  ⚠ No Foundry projects found in resource group ${ACCOUNT_RG}${NC}"
-        echo -e "${YELLOW}    Set AZURE_AI_PROJECT_ENDPOINT manually in .env${NC}"
+        # Fallback: try ML workspace kind=Project
+        PROJECT_NAME=$(az resource list \
+            --resource-group "${SELECTED_RG}" \
+            --resource-type "Microsoft.MachineLearningServices/workspaces" \
+            --query "[?kind=='Project'].name | [0]" \
+            -o tsv 2>/dev/null || echo "")
+
+        if [ -n "${PROJECT_NAME}" ]; then
+            echo -e "${GREEN}  ✓ Foundry project: ${PROJECT_NAME}${NC}"
+            PROJECT_ENDPOINT="https://${ACCOUNT_NAME}.services.ai.azure.com/api/projects/${PROJECT_NAME}"
+            set_env_if_empty "AZURE_AI_PROJECT_ENDPOINT" "${PROJECT_ENDPOINT}" || true
+        else
+            echo -e "${YELLOW}  ⚠ No Foundry project found in resource group '${SELECTED_RG}'${NC}"
+            echo -e "${YELLOW}    Set AZURE_AI_PROJECT_ENDPOINT manually in .env${NC}"
+        fi
     fi
 
-    # Try to find model deployments
-    DEPLOYMENTS=$(az cognitiveservices account deployment list \
+    # ── Build MODEL_ENDPOINT via API Management gateway ──
+    APIM_NAME=$(az resource list \
+        --resource-group "${SELECTED_RG}" \
+        --resource-type "Microsoft.ApiManagement/service" \
+        --query "[0].name" \
+        -o tsv 2>/dev/null || echo "")
+
+    if [ -n "${APIM_NAME}" ] && [ -n "${PROJECT_NAME:-}" ]; then
+        # Get the gateway URL from the APIM resource
+        GATEWAY_URL=$(az resource show \
+            --resource-type "Microsoft.ApiManagement/service" \
+            --name "${APIM_NAME}" \
+            --resource-group "${SELECTED_RG}" \
+            --query "properties.gatewayUrl" \
+            -o tsv 2>/dev/null || echo "")
+
+        if [ -n "${GATEWAY_URL}" ]; then
+            GATEWAY_URL="${GATEWAY_URL%/}"   # strip trailing slash
+            MODEL_ENDPOINT="${GATEWAY_URL}/${ACCOUNT_NAME}/api/projects/${PROJECT_NAME}/openai/v1/responses"
+            echo -e "${GREEN}  ✓ API Management gateway: ${APIM_NAME}${NC}"
+            set_env_if_empty "MODEL_ENDPOINT" "${MODEL_ENDPOINT}" || true
+        else
+            MODEL_ENDPOINT="https://${ACCOUNT_NAME}.services.ai.azure.com"
+            set_env_if_empty "MODEL_ENDPOINT" "${MODEL_ENDPOINT}" || true
+        fi
+    else
+        MODEL_ENDPOINT="https://${ACCOUNT_NAME}.services.ai.azure.com"
+        set_env_if_empty "MODEL_ENDPOINT" "${MODEL_ENDPOINT}" || true
+    fi
+
+    # ── Find model deployments (prefer GPT models) ──
+    DEPLOY_NAME=$(az cognitiveservices account deployment list \
         --name "${ACCOUNT_NAME}" \
-        --resource-group "${ACCOUNT_RG}" \
-        --query "[].{name:name, model:properties.model.name}" \
-        -o json 2>/dev/null || echo "[]")
+        --resource-group "${SELECTED_RG}" \
+        --query "[?contains(properties.model.name,'gpt')].name | [0]" \
+        -o tsv 2>/dev/null || echo "")
 
-    DEPLOY_COUNT=$(echo "${DEPLOYMENTS}" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo "0")
+    if [ -z "${DEPLOY_NAME}" ]; then
+        # Fallback: take the first deployment
+        DEPLOY_NAME=$(az cognitiveservices account deployment list \
+            --name "${ACCOUNT_NAME}" \
+            --resource-group "${SELECTED_RG}" \
+            --query "[0].name" \
+            -o tsv 2>/dev/null || echo "")
+    fi
 
-    if [ "${DEPLOY_COUNT}" -ge "1" ]; then
-        DEPLOY_NAME=$(echo "${DEPLOYMENTS}" | python3 -c "import sys,json; d=json.load(sys.stdin); print(next((x['name'] for x in d if 'gpt' in x.get('model','').lower()), d[0]['name']))" 2>/dev/null)
-        echo -e "${GREEN}  ✓ Found model deployment: ${DEPLOY_NAME}${NC}"
+    if [ -n "${DEPLOY_NAME}" ]; then
+        echo -e "${GREEN}  ✓ Model deployment: ${DEPLOY_NAME}${NC}"
         set_env_if_empty "AZURE_AI_MODEL_DEPLOYMENT_NAME" "${DEPLOY_NAME}" || true
     else
         echo -e "${YELLOW}  ⚠ No model deployments found. Deploy a model (e.g., gpt-4.1-mini) in the Foundry portal.${NC}"
     fi
+
+    # ── Find Application Insights ──
+    APP_INSIGHTS=""
+    APP_INSIGHTS_RG="${SELECTED_RG}"
+
+    # First: look in the user's resource group
+    APP_INSIGHTS=$(az resource list \
+        --resource-group "${SELECTED_RG}" \
+        --resource-type "Microsoft.Insights/components" \
+        --query "[0].name" \
+        -o tsv 2>/dev/null || echo "")
+
+    # Fallback: search subscription-wide for App Insights linked to this project
+    if [ -z "${APP_INSIGHTS}" ]; then
+        APP_INSIGHTS_RESOURCE=$(az resource list \
+            --resource-type "Microsoft.Insights/components" \
+            --query "[0].{name:name, rg:resourceGroup}" -o json 2>/dev/null || echo "")
+        if [ -n "${APP_INSIGHTS_RESOURCE}" ] && [ "${APP_INSIGHTS_RESOURCE}" != "[]" ]; then
+            APP_INSIGHTS=$(echo "${APP_INSIGHTS_RESOURCE}" | python3 -c "import sys,json; r=json.load(sys.stdin); print(r.get('name',''))" 2>/dev/null || echo "")
+            APP_INSIGHTS_RG=$(echo "${APP_INSIGHTS_RESOURCE}" | python3 -c "import sys,json; r=json.load(sys.stdin); print(r.get('rg',''))" 2>/dev/null || echo "")
+        fi
+    fi
+
+    if [ -n "${APP_INSIGHTS}" ]; then
+        TELEMETRY_CONN=$(az monitor app-insights component show \
+            --app "${APP_INSIGHTS}" \
+            --resource-group "${APP_INSIGHTS_RG}" \
+            --query "connectionString" \
+            -o tsv 2>/dev/null || echo "")
+        if [ -n "${TELEMETRY_CONN}" ]; then
+            echo -e "${GREEN}  ✓ Application Insights: ${APP_INSIGHTS}${NC}"
+            set_env_if_empty "TELEMETRY_CONNECTION_STRING" "${TELEMETRY_CONN}" || true
+        else
+            echo -e "${YELLOW}  ⚠ Could not retrieve App Insights connection string${NC}"
+        fi
+    else
+        echo -e "${YELLOW}  ⚠ No Application Insights found in subscription${NC}"
+        echo -e "${YELLOW}    Set TELEMETRY_CONNECTION_STRING manually if needed for tracing labs${NC}"
+    fi
 fi
+
+# Set defaults for SDK configuration variables
+set_env_if_empty "AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED" "true" || true
+set_env_if_empty "AZURE_LOG_LEVEL" "error" || true
 
 # ────────────────────────────────────────────────────────────
 #  Step 5: Final report
@@ -203,17 +325,23 @@ echo -e "${BLUE}[5/5]${NC} Verifying .env configuration..."
 echo ""
 
 MISSING=0
+# Optional vars that don't block workshop progress
+OPTIONAL_VARS="AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP TELEMETRY_CONNECTION_STRING AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED AZURE_LOG_LEVEL"
 while IFS='=' read -r key value; do
     # Skip comments and empty lines
     [[ "${key}" =~ ^#.*$ ]] && continue
     [[ -z "${key}" ]] && continue
-    # Skip optional vars for the final check
-    if [[ "${key}" == "AZURE_SUBSCRIPTION_ID" ]] || [[ "${key}" == "AZURE_RESOURCE_GROUP" ]]; then
-        continue
-    fi
+    IS_OPTIONAL=false
+    for opt in ${OPTIONAL_VARS}; do
+        [[ "${key}" == "${opt}" ]] && IS_OPTIONAL=true && break
+    done
     if [ -z "${value}" ]; then
-        echo -e "  ${RED}✗ ${key} — NOT SET${NC}"
-        MISSING=$((MISSING + 1))
+        if [ "${IS_OPTIONAL}" = true ]; then
+            echo -e "  ${YELLOW}○ ${key} — not set (optional)${NC}"
+        else
+            echo -e "  ${RED}✗ ${key} — NOT SET${NC}"
+            MISSING=$((MISSING + 1))
+        fi
     else
         DISPLAY="${value:0:40}"
         [ ${#value} -gt 40 ] && DISPLAY="${DISPLAY}..."

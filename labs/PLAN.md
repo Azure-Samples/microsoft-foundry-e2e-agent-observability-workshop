@@ -58,7 +58,7 @@ labs/
     ├── .env                         ← Created from sample.env (git-ignored)
     ├── 0-setup/                     ← Foundry project setup & prerequisites
     │   └── lab-00-setup.ipynb       ← Create project, deploy model, enable App Insights, configure .env
-    ├── 1-prompted-agents/           ← Prompted Agent labs (this phase)
+    ├── 1-prompt-agents/           ← Prompted Agent labs (this phase)
     │   ├── lab-01-setup.ipynb       ← Environment setup & validation
     │   ├── lab-02-agent.ipynb       ← First prompted agent (Contoso Travel concierge)
     │   ├── lab-03a-tools.ipynb      ← Add function tools (flight/hotel/car lookup)
@@ -199,7 +199,7 @@ All notebooks load `.env` from `labs/notebooks/.env` using:
 ```python
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(".")), ".env"))
 ```
-This resolves correctly whether the notebook is in `0-setup/`, `1-prompted-agents/`, or `2-hosted-agents/`.
+This resolves correctly whether the notebook is in `0-setup/`, `1-prompt-agents/`, or `2-hosted-agents/`.
 
 ---
 
