@@ -17,10 +17,10 @@ jupyter
 pandas
 
 # Hosted Agents — Microsoft Agent Framework (MAF)
-azure-ai-agentserver-agentframework==1.0.0b16
+azure-ai-agentserver-agentframework>=1.0.0b16
 
 # Hosted Agents — LangGraph
-azure-ai-agentserver-langgraph==1.0.0b16
+azure-ai-agentserver-langgraph>=1.0.0b16
 langgraph
 langchain-core
 langchain-openai
