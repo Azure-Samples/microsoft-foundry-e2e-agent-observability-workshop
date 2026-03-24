@@ -1,6 +1,6 @@
 # Contoso Travel Agent — Microsoft Agent Framework
 
-A production-ready travel concierge agent built with the [Microsoft Agent Framework (MAF)](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework) for the Azure AI Foundry Agent Service. It searches Contoso Travel's flight, hotel, and car rental inventory across five destination pairs (Seattle↔Paris, NYC↔London, SF↔Tokyo, Chicago↔Rome, Denver↔Cancún), returning real pricing and availability data.
+A production-ready travel concierge agent built with the [Microsoft Agent Framework (MAF)](https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework) for the Microsoft Foundry Agent Service. It searches Contoso Travel's flight, hotel, and car rental inventory across five destination pairs (Seattle↔Paris, NYC↔London, SF↔Tokyo, Chicago↔Rome, Denver↔Cancún), returning real pricing and availability data.
 
 ## Prerequisites
 
@@ -35,7 +35,7 @@ azd agent deploy
 
 | Variable | Required | Description |
 |---|---|---|
-| `AZURE_AI_PROJECT_ENDPOINT` | Yes | Full Azure AI Foundry project endpoint |
+| `AZURE_AI_PROJECT_ENDPOINT` | Yes | Full Microsoft Foundry project endpoint |
 | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | No | Model deployment name (default: `gpt-4.1-mini`) |
 
 ## Project Structure

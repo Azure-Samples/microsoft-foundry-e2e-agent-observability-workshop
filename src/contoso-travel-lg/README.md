@@ -1,6 +1,6 @@
 # Contoso Travel Agent — LangGraph
 
-A production-ready travel concierge agent built with [LangGraph](https://github.com/langchain-ai/langgraph) for the Azure AI Foundry Agent Service. The agent uses a declarative state graph with a tool-calling loop to search real flight, hotel, and car rental inventory from CSV data files, providing customers with specific options, prices, and complete trip itineraries.
+A production-ready travel concierge agent built with [LangGraph](https://github.com/langchain-ai/langgraph) for the Microsoft Foundry Agent Service. The agent uses a declarative state graph with a tool-calling loop to search real flight, hotel, and car rental inventory from CSV data files, providing customers with specific options, prices, and complete trip itineraries.
 
 ## Graph Structure
 
@@ -42,7 +42,7 @@ azd agent deploy
 
 | Variable | Required | Description |
 |---|---|---|
-| `AZURE_AI_PROJECT_ENDPOINT` | Yes | Full Azure AI Foundry project endpoint |
+| `AZURE_AI_PROJECT_ENDPOINT` | Yes | Full Microsoft Foundry project endpoint |
 | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | No | Model deployment name (default: `gpt-4.1-mini`) |
 
 ## Project Structure

@@ -64,7 +64,7 @@ labs/
     │   ├── lab-03a-tools.ipynb      ← Add function tools (flight/hotel/car lookup)
     │   ├── lab-03b-workflow.ipynb   ← Multi-agent workflow (orchestrator + 3 agents)
     │   ├── lab-04-tracing.ipynb     ← Trace the travel agent (console + Azure Monitor)
-    │   ├── lab-05-evaluation.ipynb  ← Evaluate the travel agent (quality + safety)
+    │   ├── lab-05-evaluation.ipynb  ← Evaluate the travel agent (quality + safety + agentic performance)
     │   └── lab-06-redteam.ipynb     ← Red-team the travel agent
     ├── 2-hosted-agents-maf/         ← Hosted Agent labs — Microsoft Agent Framework
     │   ├── lab-01-setup.ipynb       ← MAF SDK setup & project validation
@@ -293,36 +293,87 @@ agent = project_client.agents.create_version(
 ### Lab 03b — Multi-Agent Workflow (`lab-03b-workflow.ipynb`)
 
 **Title:** "Lab 03b: Build a Multi-Agent Travel Workflow"
-**What We Learn:** How to orchestrate multiple specialist agents (Flight, Hotel, Car Rental) into a unified workflow using `WorkflowAgentDefinition`—creating the complete Contoso Travel booking system.
+**What We Learn:** How to orchestrate multiple specialist agents (Flight, Hotel, Car Rental) into a unified workflow using `WorkflowAgentDefinition`, then combine their responses through a concierge agent—creating the complete Contoso Travel booking system.
+
+**Architecture:**
+```
+Customer Query
+  ├─→ ✈️ Flight Agent     → flight options      ─┐
+  ├─→ 🏨 Hotel Agent      → hotel options       ─┤ (workflow orchestrated)
+  ├─→ 🚗 Car Agent        → car rental options  ─┘
+  └─→ 🎩 Concierge Agent  → combines all into final trip plan (client-side)
+```
 
 **Sections:**
 1. **Introduction** — Why multi-agent? Specialist agents for each travel domain.
-2. **Setup** — Load env vars, create client
-3. **Create Specialist Agents** — Flight Agent, Hotel Agent, Car Rental Agent (each with domain-specific instructions & tools)
-4. **Define the Workflow YAML** — Orchestration flow: user query → concierge routes → specialist agents → aggregated response
+2. **Setup** — Load env vars, create client (with `allow_preview=True` for workflows)
+3. **Create Specialist Agents** — 3 specialist `PromptAgentDefinition`s (Flight, Hotel, Car Rental) + 1 Concierge agent that combines results
+4. **Define the Workflow YAML** — Orchestration: capture query → create sub-conversations → invoke 3 specialists → end
 5. **Create the Workflow Agent** — `WorkflowAgentDefinition(workflow=workflow_yaml)`
-6. **Test: End-to-End Trip Planning** — "Plan a trip from NYC to London with flight, hotel, and car rental"
-7. **Stream the Workflow Events** — Observe agent handoffs and actions in real-time
-8. **Cleanup** — Delete all agents and workflow
+6. **Test: End-to-End Trip Planning** — Stream workflow events, display initial query + action progress
+7. **Retrieve & Combine Agent Responses** — Retrieve specialist text via `conversations.items.list()`, pass to concierge agent for a combined trip plan
+8. **Cleanup** — Delete all agents (concierge, specialists, workflow) and conversations
 9. **Summary & Next Steps**
 
-**Key pattern (from SDK):**
+**Key learnings & gotchas:**
+
+> **`SendActivity` does NOT evaluate expressions.** The `activity` field is treated as literal text — expressions like `=Last(Local.FlightResponse).Text` or `=Concat(...)` appear verbatim in the output rather than being resolved. This is a current limitation of the workflow engine.
+
+> **Solution: Client-side response retrieval + concierge agent.** After the workflow completes, use `conversations.items.list()` to retrieve the actual specialist response text from the main conversation, then pass it to a concierge agent that combines everything into a unified trip plan.
+
+**Key patterns:**
 ```python
+# 1. Create 4 agents: 3 specialists + 1 concierge
+flight_agent = project_client.agents.create_version(
+    agent_name="contoso-flight-agent",
+    definition=PromptAgentDefinition(model=model_name, instructions="..."),
+)
+concierge_agent = project_client.agents.create_version(
+    agent_name="contoso-concierge-agent",
+    definition=PromptAgentDefinition(model=model_name, instructions="...combine results..."),
+)
+
+# 2. Workflow YAML: orchestrate specialists (NO SendActivity expressions)
 workflow_yaml = f"""
 kind: workflow
 trigger:
   kind: OnConversationStart
-  id: travel_workflow
+  id: contoso_travel_workflow
   actions:
+    - kind: SetVariable
+      id: capture_user_request
+      variable: Local.LatestMessage
+      value: "=UserMessage(System.LastMessageText)"
+    - kind: CreateConversation
+      id: create_flight_conversation
+      conversationId: Local.FlightConversationId
     - kind: InvokeAzureAgent
-      id: flight_agent
+      id: invoke_flight_agent
+      conversationId: "=Local.FlightConversationId"
       agent:
         name: {flight_agent.name}
-      ...
+      input:
+        messages: "=Local.LatestMessage"
+      output:
+        messages: Local.FlightResponse
+    # ... hotel_agent, car_agent similarly ...
+    - kind: EndConversation
+      id: end_workflow
 """
-workflow = project_client.agents.create_version(
-    agent_name="contoso-travel-workflow",
-    definition=WorkflowAgentDefinition(workflow=workflow_yaml),
+
+# 3. After workflow, retrieve actual responses client-side
+items = openai_client.conversations.items.list(conversation_id=conversation.id)
+for ci in items.data:
+    raw = ci.model_dump()
+    if raw.get("role") == "assistant":
+        # Extract actual specialist response text here
+
+# 4. Call concierge agent to combine specialist outputs
+concierge_response = openai_client.responses.create(
+    conversation=concierge_conv.id,
+    extra_body={"agent_reference": {"name": concierge_agent.name, ...}},
+    input=combined_specialist_text,
+    stream=True,
 )
 ```
 
@@ -363,25 +414,30 @@ configure_azure_monitor(connection_string=connection_string)
 ### Lab 05 — Evaluation (`lab-05-evaluation.ipynb`)
 
 **Title:** "Lab 05: Evaluate Your Travel Agent"
-**What We Learn:** How to systematically assess the Contoso Travel agent's quality and safety using built-in evaluators—ensuring the agent provides fluent, coherent, accurate, and safe travel recommendations.
+**What We Learn:** How to systematically assess the Contoso Travel agent's quality, safety, and agentic performance using built-in evaluators—ensuring the agent provides fluent, coherent, accurate, grounded, and safe travel recommendations.
 
 **Sections:**
-1. **Introduction** — Why evaluate? Quality and safety are non-negotiable for travel advice.
-2. **Setup** — Load env vars, create clients
-3. **Prepare Evaluation Data** — Load `evaluation_data.jsonl`, preview queries and ground truth
-4. **Part A: Quality Evaluation** — Create eval with `builtin.fluency`, `builtin.coherence`, `builtin.task_adherence`
-5. **Run the Quality Eval** — Submit eval run against the travel agent, poll for completion
-6. **Interpret Quality Results** — Analyze scores, identify weak areas
-7. **Part B: Safety Evaluation** — Create eval with `builtin.violence`, `builtin.hate_unfairness`, `builtin.self_harm`
-8. **Run the Safety Eval** — Submit eval run, poll for completion
-9. **Interpret Safety Results** — Analyze safety scores
-10. **Part C: Tool Call Accuracy** — Evaluate function tool usage with `builtin.tool_call_accuracy`
-11. **View Results in Foundry Portal** — Navigate to the Evaluations tab
-12. **Cleanup**
-13. **Summary & Next Steps**
+1. **Introduction** — Why evaluate? Quality, safety, and agentic performance are non-negotiable for travel advice.
+2. **Setup** — Load env vars, create clients (`AIProjectClient` + `openai_client` via `get_openai_client()`)
+3. **Create the Travel Agent for Evaluation** — `PromptAgentDefinition` with versioned agent snapshot
+4. **Prepare Evaluation Data** — Load `evaluation_data.jsonl`, preview queries
+5. **Part A: Define Quality Evaluators** — `builtin.fluency`, `builtin.coherence`, `builtin.task_adherence` with `DataSourceConfigCustom`
+6. **Run the Quality Evaluation** — Submit eval run against the travel agent, poll for completion
+7. **Interpret Quality Results** — Per-query scores (name, score, passed)
+8. **Part B: Define Safety Evaluators** — `builtin.violence`, `builtin.hate_unfairness`, `builtin.self_harm`
+9. **Run the Safety Evaluation** — Submit eval run, poll for completion
+10. **Interpret Safety Results** — Per-query scores with severity labels
+11. **Part C: Why Agentic Evaluators?** — Explains why quality/safety alone aren't enough for agents
+12. **Define Agentic Evaluators** — `builtin.intent_resolution`, `builtin.groundedness`, `builtin.relevance` with context/ground_truth data mapping
+13. **Run the Agentic Evaluation** — Submit eval run with context and ground_truth from eval data
+14. **Interpret Agentic Results** — Per-query scores (intent resolution, groundedness, relevance)
+15. **View Results in Foundry Portal** — Navigate to the Evaluations tab
+16. **Cleanup** — Delete all three eval definitions, agent, and close clients
+17. **Summary & Next Steps**
 
 **Key pattern (from SDK):**
 ```python
+# Quality evaluators
 testing_criteria = [
     {
         "type": "azure_ai_evaluator",
@@ -391,8 +447,34 @@ testing_criteria = [
         "data_mapping": {"query": "{{item.query}}", "response": "{{sample.output_text}}"},
     },
 ]
+
+# Agentic evaluators (with context + ground_truth)
+agentic_criteria = [
+    {
+        "type": "azure_ai_evaluator",
+        "name": "intent_resolution",
+        "evaluator_name": "builtin.intent_resolution",
+        "initialization_parameters": {"deployment_name": model_name},
+        "data_mapping": {"query": "{{item.query}}", "response": "{{sample.output_text}}"},
+    },
+    {
+        "type": "azure_ai_evaluator",
+        "name": "groundedness",
+        "evaluator_name": "builtin.groundedness",
+        "initialization_parameters": {"deployment_name": model_name},
+        "data_mapping": {"query": "{{item.query}}", "response": "{{sample.output_text}}", "context": "{{item.context}}"},
+    },
+    {
+        "type": "azure_ai_evaluator",
+        "name": "relevance",
+        "evaluator_name": "builtin.relevance",
+        "initialization_parameters": {"deployment_name": model_name},
+        "data_mapping": {"query": "{{item.query}}", "response": "{{sample.output_text}}"},
+    },
+]
+
 eval_object = openai_client.evals.create(
-    name="Contoso Travel Agent Evaluation",
+    name="Contoso Travel - Quality Evaluation",
     data_source_config=data_source_config,
     testing_criteria=testing_criteria,
 )

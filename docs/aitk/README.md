@@ -34,7 +34,15 @@ Let's test this out by **creating a prompt agent from AITK** to understand the f
 You can also do a lot more with the AITK toolkit - including having it create evaluators and store evaluation results to Foundry. But for now, let's also test our ability to create a _Hosted Agent_ using AITK.
 
 
-
 ## AITK Quickstart: Hosted Agent
+
+Select the Hosted Agent experience and walk through the steps. Once done, it will restart GitHub Codespaces _with the new codebase added_
+
+1. Main Workspace: `/workspaces/microsoft-foundry-e2e-agent-observability-workshop-FORK`
+1. AITK Workspace: `/home/vscode/AIFoundryProjects/contoso-travel-hosted-aitk`
+
+To switch between them use Command Palette (Dev Containers: Open Folder in Container). 
+- Or use `File -> Open Workspace from File` and it will treat that folder as the root of the workspace.
+
 
 
