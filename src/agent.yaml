@@ -1,0 +1,26 @@
+name: contoso-travel-maf
+description: >
+  Multi-agent travel assistant for Contoso Travel. A concierge agent
+  orchestrates three specialist agents (flights, hotels, car rentals)
+  via a workflow graph.  Built with Microsoft Agent Framework.
+metadata:
+  authors:
+    - Contoso Travel Workshop
+  tags:
+    - Microsoft Agent Framework
+    - Multi-Agent Workflow
+    - Contoso Travel
+template:
+  name: contoso-travel-maf
+  kind: hosted
+  protocols:
+    - protocol: responses
+  environment_variables:
+    - name: FOUNDRY_PROJECT_ENDPOINT
+      value: ${FOUNDRY_PROJECT_ENDPOINT}
+    - name: FOUNDRY_MODEL_DEPLOYMENT_NAME
+      value: "{{chat}}"
+resources:
+  - kind: model
+    id: gpt-4.1
+    name: chat
