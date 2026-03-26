@@ -1,0 +1,9 @@
+name: tool_call_accuracy
+type: builtin
+id: builtin.tool_call_accuracy
+category: agents
+description: Measures the accuracy of tool calls made by the agent
+scoringType: ordinal
+minScore: 1
+maxScore: 5
+passThreshold: 4

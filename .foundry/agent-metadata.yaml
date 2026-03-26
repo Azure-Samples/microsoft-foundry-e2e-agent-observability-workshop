@@ -1,0 +1,23 @@
+defaultEnvironment: dev
+
+environments:
+  dev:
+    projectEndpoint: https://nitya-contoso-travel-resource.services.ai.azure.com/api/projects/nitya-contoso-travel
+    agentName: contoso-travel-portal
+    agentVersion: "4"
+    deploymentName: gpt-4.1
+    testCases:
+      - id: smoke-core
+        priority: P0
+        dataset: contoso-travel-portal-eval-seed
+        datasetVersion: v1
+        datasetFile: .foundry/datasets/contoso-travel-portal-eval-seed-v1.jsonl
+        evaluators:
+          - name: relevance
+            threshold: 4
+          - name: task_adherence
+            threshold: 4
+          - name: intent_resolution
+            threshold: 4
+          - name: tool_call_accuracy
+            threshold: 4

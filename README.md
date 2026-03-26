@@ -31,6 +31,8 @@ Each lab walks you through one of these steps, building on the previous one, so 
 
 ## Implementation Approaches
 
+> ‼️ (Today) Please focus on the Prompt Agents path to explore key concepts. The Hosted Agents paths are _under development_ - we hope to have these ready very soon and you should be able to pull the latest updates to your forks at that time, to try these out.
+
 This workshop implements the Contoso Travel scenario using **three different approaches**, so you can compare trade-offs and pick the right tool for your use case:
 
 | Approach | Folder | Framework | Best For |
@@ -39,15 +41,14 @@ This workshop implements the Contoso Travel scenario using **three different app
 | **Hosted Agents (MAF)** | `2-hosted-agents-maf/` | Microsoft Agent Framework | Custom Python agents with in-process tools, business logic, ML models |
 | **Hosted Agents (LangGraph)** | `3-hosted-agents-langgraph/` | LangGraph + Foundry Adapter | Declarative graph-based agents with visual control flow and conditional routing |
 
-### What You Learn from Each
+Here's what you learn from each learning path. The key takeaway is that evaluation and red-teaming are **agent-agnostic** — they test external behavior through Responses API regardless of implementation. Tracing is where the **approaches differ** most, giving you progressively deeper visibility from prompt → MAF → LangGraph.
 
-- **Prompt Agents** — The fastest path to a working agent. You define instructions and tools via the SDK, and Foundry handles execution. Great for learning the core concepts (tracing, evaluation, red teaming) without infrastructure concerns.
-- **Hosted Agents (MAF)** — Full control over agent logic. Your Python code runs inside the agent process, giving you in-process tool execution, custom business logic, and direct database access. You learn how custom code affects observability.
-- **Hosted Agents (LangGraph)** — Declarative control flow as a graph. Nodes are functions, edges define routing, and the graph structure itself becomes visible in traces. You learn how graph-based architectures provide the richest observability.
+| Approach | What You Learn |
+|----------|---------------|
+| **Prompt Agents** | The fastest path to a working agent. You define instructions and tools via the SDK, and Foundry handles execution. Great for learning the core concepts (tracing, evaluation, red teaming) without infrastructure concerns. |
+| **Hosted Agents (MAF)** | Full control over agent logic. Your Python code runs inside the agent process, giving you in-process tool execution, custom business logic, and direct database access. You learn how custom code affects observability. |
+| **Hosted Agents (LangGraph)** | Declarative control flow as a graph. Nodes are functions, edges define routing, and the graph structure itself becomes visible in traces. You learn how graph-based architectures provide the richest observability. |
 
-**Key insight:** 
-
-Evaluation and red teaming are **agent-agnostic** — they test external behavior through Responses API regardless of implementation. Tracing is where the **approaches differ** most, giving you progressively deeper visibility from prompted → MAF → LangGraph.
 
 <br/>
 
@@ -55,15 +56,18 @@ Evaluation and red teaming are **agent-agnostic** — they test external behavio
 
 By completing this workshop, you should be able to get a better sense for the Microsoft Foundry Observability tooling and end-to-end developer workflows. Specifically, you should be able to:
 
+(Today)
 1. Navigate the Microsoft Foundry portal experience to create & manage projects
 1. Create, observe & optimize _prompt agents_ from portal or SDK
-1. Create, observe & optimize _hosted agents_ from VS Code (via CLI, extension or SDK)
 1. Understand tracing features & workflows (for debugging or observing agent execution)
 1. Understand evaluation features & workflows (for assessing quality, safety & agentic performance)
 1. Understand red-teaming features & workflows (for adversarial testing for diverse risks & attacks)
-1. Understand and use core developer tools (AI Toolkit, Azure Dev CLI, Foundry SDK, Foundry portal)
 
+
+(Later)
+1. Create, observe & optimize _hosted agents_ from VS Code (using SDK and skills)
 We also encourage the use of this repository as a sandbox to explore "more" labs beyond the in-venue session time limits.
+1. Understand and use core developer tools (AI Toolkit, Azure Dev CLI, Foundry SDK, Foundry portal)
 
 <br/>
 
@@ -73,17 +77,15 @@ This workshop is setup for _self-guided learning using your own Azure subscripti
 
 ## Relevant Resources 
 
-The Microsoft Foundry Control Plane giving you centralized control and oversight over your AI agent fleet - from planning ("Discover") to prototype ("Build") to production ("Operate") stages of your workflow. As shown in the figure, it combines capabilities for _security, compliance, fleet management and observability_ into a unified role-aware management interface accessed through the Microsoft Foundry portal.  In this workshop, we focus mostly on the _Observability_ features (tracing, evaluations, metrics) and explore related aspects like _red teaming_ that contribute to other capabilities like Security and Compliance.
+The Microsoft Foundry Control Plane giving you centralized control and oversight over your AI agent fleet - from planning ("Discover") to prototype ("Build") to production ("Operate") stages of your workflow. As shown, it combines capabilities for _security, compliance, fleet management and observability_ into a unified role-aware management interface accessed through the Microsoft Foundry portal.  In this workshop, we focus mostly on the _Observability_ features (tracing, evaluations, metrics) and explore related aspects like _red teaming_ that contribute to other capabilities like Security and Compliance. Explore these resources to learn more:
 
-
-
-Explore these resources to learn more:
-
-1. [Foundry Control Plane Overview](https://learn.microsoft.com/en-us/azure/foundry/control-plane/overview?view=foundry) - learn to get enterprise-wide visibility, governance, and control of AI agents, models & tools
-1. [Observability Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/observability?view=foundry) - learn about the ability to monitor, understand, and troubleshoot, your AI agents
-1. [Agent Tracing Overview](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept?view=foundry) - learn about OpenTelemetry (OTel) protocols & semantic conventions support in Foundry
-1. [Evaluations Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/built-in-evaluators?view=foundry) - learn about support for built-in and custom evaluators for quality, safety & agentic performance
-1. [Red Teaming Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent?view=foundry) - learn about support for adversarial testing for targeted risk categories & attack strategies
+| Resource | Description |
+|----------|-------------|
+| [Foundry Control Plane Overview](https://learn.microsoft.com/en-us/azure/foundry/control-plane/overview?view=foundry) | Enterprise-wide visibility, governance, and control of AI agents, models & tools |
+| [Observability Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/observability?view=foundry) | Monitor, understand, and troubleshoot your AI agents |
+| [Agent Tracing Overview](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept?view=foundry) | OpenTelemetry (OTel) protocols & semantic conventions support in Foundry |
+| [Evaluations Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/built-in-evaluators?view=foundry) | Built-in and custom evaluators for quality, safety & agentic performance |
+| [Red Teaming Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent?view=foundry) | Adversarial testing for targeted risk categories & attack strategies |
 
 ![FCP](./labs/assets/foundry-control-plane.png)
 

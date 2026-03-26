@@ -45,7 +45,7 @@ Complete this first regardless of which path you choose.
 | Step | What You Do | Notebook | ~Time |
 |:-----|:------------|:---------|:------|
 | A.1 | Install SDK, validate environment, explore sample data | [Lab 01 — Setup](notebooks/1-prompt-agents/lab-01-setup.ipynb) | 10 min |
-| A.2 | Create your first prompted agent (Contoso Travel concierge) | [Lab 02 — Agent](notebooks/1-prompt-agents/lab-02-agent.ipynb) | 10 min |
+| A.2 | Create your first prompt agent (Contoso Travel concierge) | [Lab 02 — Agent](notebooks/1-prompt-agents/lab-02-agent.ipynb) | 10 min |
 | A.3 | Add function tools for flight, hotel, and car rental search | [Lab 03a — Tools](notebooks/1-prompt-agents/lab-03a-tools.ipynb) | 10 min |
 | A.4 | Orchestrate specialist agents into a multi-agent workflow | [Lab 03b — Workflow](notebooks/1-prompt-agents/lab-03b-workflow.ipynb) | 10 min |
 | A.5 | Instrument with OpenTelemetry tracing (console + Azure Monitor) | [Lab 04 — Tracing](notebooks/1-prompt-agents/lab-04-tracing.ipynb) | 10 min |
@@ -111,7 +111,7 @@ The `microsoft-foundry` skill is organized into sub-skill areas, each with detai
 
 | Sub-Skill Area | Coverage | Workshop Labs |
 |----------------|----------|---------------|
-| **foundry-agent / create** | Create prompted or hosted agents, configure tools (file search, Bing grounding, Azure AI Search, MCP, memory, web search) | Lab 02 |
+| **foundry-agent / create** | Create prompt or hosted agents, configure tools (file search, Bing grounding, Azure AI Search, MCP, memory, web search) | Lab 02 |
 | **foundry-agent / deploy** | Docker build, ACR push, container start, `agent.yaml` configuration | `src/` deploy |
 | **foundry-agent / invoke** | Run agents via SDK, handle streaming responses | Lab 02–03 |
 | **foundry-agent / trace** | Search traces, analyze latency, analyze failures, conversation detail, KQL templates, eval correlation | Lab 04 |

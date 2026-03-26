@@ -11,7 +11,7 @@ This workshop implements the same Contoso Travel scenario three different ways. 
 
 > **Key insight:** 
 > Evaluation and red teaming work identically across all three approaches — they test external behavior through the Responses API. 
-> Tracing is where the approaches differ, giving progressively deeper visibility from prompted → MAF → LangGraph.
+> Tracing is where the approaches differ, giving progressively deeper visibility from prompt → MAF → LangGraph.
 
 ---
 
@@ -42,7 +42,7 @@ They share no imports — the notebooks are self-contained learning exercises, `
 | **06 Red Team** | Run adversarial attacks (jailbreak, crescendo) | **Model endpoint** — targets the deployed model directly |
 
 > **Why do Labs 04-06 use `PromptAgentDefinition` instead of the custom agent from Lab 02?**
-> This is intentional. Labs 04-06 demonstrate that tracing, evaluation, and red teaming are **agent-agnostic** — they work through the Responses API regardless of whether the agent is a prompted agent, a MAF `BaseAgent`, or a LangGraph `StateGraph`. The framework doesn't matter at the observability layer.
+> This is intentional. Labs 04-06 demonstrate that tracing, evaluation, and red teaming are **agent-agnostic** — they work through the Responses API regardless of whether the agent is a prompt agent, a MAF `BaseAgent`, or a LangGraph `StateGraph`. The framework doesn't matter at the observability layer.
 
 ## Two Testing Flows
 
