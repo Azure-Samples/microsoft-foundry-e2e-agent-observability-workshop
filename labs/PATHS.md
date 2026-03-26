@@ -4,7 +4,7 @@ This workshop implements the same Contoso Travel scenario three different ways. 
 
 | Approach | Folder | What You Build | Best For |
 |----------|--------|---------------|----------|
-| **Prompted Agents** | `1-prompt-agents/` | Agents defined via SDK instructions + function tools | Fastest path — no custom hosting, learn core observability concepts |
+| **Prompt Agents** | `1-prompt-agents/` | Agents defined via SDK instructions + function tools | Fastest path — no custom hosting, learn core observability concepts |
 | **Hosted Agents (MAF)** | `2-hosted-agents-maf/` | Custom Python agents with in-process tools | Full control — custom business logic, ML models, direct data access |
 | **Hosted Agents (LangGraph)** | `3-hosted-agents-langgraph/` | Declarative graph-based agents with conditional routing | Visual control flow — graph topology visible in traces |
 

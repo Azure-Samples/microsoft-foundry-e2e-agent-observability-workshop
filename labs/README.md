@@ -40,7 +40,7 @@ Complete this first regardless of which path you choose.
 
 ---
 
-### Path A: Prompted Agents · ~75 min
+### Path A: Prompt Agents · ~75 min
 
 | Step | What You Do | Notebook | ~Time |
 |:-----|:------------|:---------|:------|

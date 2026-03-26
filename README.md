@@ -35,13 +35,13 @@ This workshop implements the Contoso Travel scenario using **three different app
 
 | Approach | Folder | Framework | Best For |
 |----------|--------|-----------|----------|
-| **Prompted Agents** | `1-prompt-agents/` | Azure AI Projects SDK | Simple agents defined via instructions + tools, no custom hosting |
+| **Prompt Agents** | `1-prompt-agents/` | Azure AI Projects SDK | Simple agents defined via instructions + tools, no custom hosting |
 | **Hosted Agents (MAF)** | `2-hosted-agents-maf/` | Microsoft Agent Framework | Custom Python agents with in-process tools, business logic, ML models |
 | **Hosted Agents (LangGraph)** | `3-hosted-agents-langgraph/` | LangGraph + Foundry Adapter | Declarative graph-based agents with visual control flow and conditional routing |
 
 ### What You Learn from Each
 
-- **Prompted Agents** — The fastest path to a working agent. You define instructions and tools via the SDK, and Foundry handles execution. Great for learning the core concepts (tracing, evaluation, red teaming) without infrastructure concerns.
+- **Prompt Agents** — The fastest path to a working agent. You define instructions and tools via the SDK, and Foundry handles execution. Great for learning the core concepts (tracing, evaluation, red teaming) without infrastructure concerns.
 - **Hosted Agents (MAF)** — Full control over agent logic. Your Python code runs inside the agent process, giving you in-process tool execution, custom business logic, and direct database access. You learn how custom code affects observability.
 - **Hosted Agents (LangGraph)** — Declarative control flow as a graph. Nodes are functions, edges define routing, and the graph structure itself becomes visible in traces. You learn how graph-based architectures provide the richest observability.
 
@@ -56,7 +56,7 @@ Evaluation and red teaming are **agent-agnostic** — they test external behavio
 By completing this workshop, you should be able to get a better sense for the Microsoft Foundry Observability tooling and end-to-end developer workflows. Specifically, you should be able to:
 
 1. Navigate the Microsoft Foundry portal experience to create & manage projects
-1. Create, observe & optimize _prompted agents_ from portal or SDK
+1. Create, observe & optimize _prompt agents_ from portal or SDK
 1. Create, observe & optimize _hosted agents_ from VS Code (via CLI, extension or SDK)
 1. Understand tracing features & workflows (for debugging or observing agent execution)
 1. Understand evaluation features & workflows (for assessing quality, safety & agentic performance)
