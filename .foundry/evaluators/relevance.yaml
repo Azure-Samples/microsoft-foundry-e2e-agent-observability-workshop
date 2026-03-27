@@ -1,9 +1,0 @@
-name: relevance
-type: builtin
-id: builtin.relevance
-category: quality
-description: Measures how relevant the agent response is to the user query
-scoringType: ordinal
-minScore: 1
-maxScore: 5
-passThreshold: 4

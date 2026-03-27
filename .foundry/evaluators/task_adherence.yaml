@@ -1,9 +1,0 @@
-name: task_adherence
-type: builtin
-id: builtin.task_adherence
-category: agents
-description: Measures how well the agent adheres to its defined task and instructions
-scoringType: ordinal
-minScore: 1
-maxScore: 5
-passThreshold: 4
