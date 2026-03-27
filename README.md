@@ -11,37 +11,57 @@ We'll use a familiar scenario across all labs, allowing us to think about featur
 
 **Contoso Travel** is a fictitious mid-size travel agency whose team of human advisors can no longer keep up with the volume of customer inquiries. They need an AI-powered travel assistant — a system of intelligent agents that can search real inventory, make personalized recommendations, and plan multi-leg trips just like their best human advisors.
 
-Let's see how we can build an agentic implementation with observability in focus.
+In this workshop, we'll look at how you can build this application with observability in focus, picking one of two potential paths for implementation.
 
-<br/>
+## Getting Started
+
+Want to just dive in? Visit the [Workshop Guide](./labs/README.md) page to get started. But first, complete scanning the rest of this README to get more context.
 
 ## Workshop Outline
 
-### Setup: UI-First with Foundry Portal
+The workshop is designed in three sections:
+1. Project Setup - using Foundry Portal
+1. Code-First - using Foundry SDK
+1. Code-First - using Foundry Skills
 
-This is your chance to get familiar with the new Foundry portal experience and quickstart workflow. Create a **Contoso Travel Portal** _prompt agent_ with just a few clicks - getting a deployed model and activated Application Insights resource created along the way.
+Complete the first section - then pick one of the two options to proceed further. You can always do the second option at a later time. _We recommend trying option 2, which was just recently released in preview_ - it is in active development (so expect some issues or changes to occur) making it a great opportunity for feedback.
 
-We can use this agent to quickly get a sense for the key observability features using the Foundry Portal - and allow you to experiment with them before writing a single line of code.
+**Read on to learn more about each option**
+
+<br/>
+
+
+### Project Setup - With Foundry Portal
+
+Here's what you'll achieve by completing this lab:
+
+1. Explore the new Foundry UI and onboarding help
+1. Experience the streamlined agent creation workflow
+1. Create a Foundry project with an agent, model & app insights
+
+Then, spend a few minutes using this sample agent to explore the observability features in the Foundry portal before writing a single line of code:
 - Tracing - try a test prompt - observe trace elements in portal
 - Evaluations - explore default metrics - create a new evaluation run
 - Red Teaming - explore risks & attacks - create a red teaming scan
 
-Then, it's time to pick a path for _prototyping_ code-first! Here, we want to take that base agent and do more complex development with it. You can pick one of two paths to follow:
-
-### Path 1: Code-First With Foundry SDK
-
-This is a **structured path** where you run notebooks in order, look at what happens in the code, and build your intuition for the various features in the Foundry SDK - with a sandbox you can use to explore them in more detail later.
-
-By the end of it, you should have built a _workflow agent_ that reflects the multi-agent solution approach using the basic Foundry SDK and APIs (no framework).
+**Then, it's time to move from plan to prototype** and go code-first!
 
 
-### Path 2: Code-First With Foundry Skills 🆕
+### Path 1: Code-First - With Foundry SDK
 
-This is the **experimental path** where you will go on an open-ended journey to explore the new _Foundry Skills_ capabilities to streamline your development workflow with coding agents (using GitHub Copilot chat).
+Think of this as the **traditional development path** for code-first. You'll complete a structured set of notebooks that explore tracing, evaluations and red-teaming and understand the code yourself.
 
-By the end of this journey, you should have a better intuition for the new _observe_ sub-skill - watch as the coding agent takes you from a basic agent, to building out evaluation datasets, running batch evaluations, analyzing the outcomes, building custom evaluators and more.
+You will walk away with a better intution for what each feature does - and have a sandbox (notebook) you can customize to explore more on each feature. **We will use this to build a multi-agent workflow for Contoso Travel**.
 
-_This path is non-determinsitic_ - while we may all start with the same initial prompt, the continuation of the journey will be customized to the conversational decisions you make, as you explore the skill further. **Your feedback here is valuable!!**
+
+### Path 2: Code-First - With Foundry Skills 🆕
+
+Think of this as the **future development path** for code-first. 
+You'll use an early preview version of Foundry Skills and see how this allows you to guide the development without having to understand the specifics of code implementation.
+
+You will walk away with an intuition for what the new _observe_ sub-skill does - and have a sandbox you can revisit to explore further steps in this conversation, on your own. This path is non-deterministic. We may all start with the same prompt, but our next steps will be guided by our own responses to the coding agent.
+
+Visit the [Workshop Guide](./labs/README.md) page to get started.
 
 <br/>
 
@@ -64,17 +84,13 @@ In our default paths, we prioritize _starting_ at the Foundry Portal then gettin
 Keep an eye on the repo for updates over the next few weeks. Our goal is to add additional paths as described below - which can explore Foundry Skills and end-to-end observability workflows for _hosted agent_ implementations for the same Contoso Travel scenario.
 
 
-| Approach | Folder | Framework | Best For |
+| Approach | Path | Framework | Best For |
 |----------|--------|-----------|----------|
 | **Prompt Agents** | `1-prompt-agents/` | Azure AI Projects SDK | Simple agents defined via instructions + tools, no custom hosting |
 | **Hosted Agents (MAF)** | `2-hosted-agents-maf/` | Microsoft Agent Framework | Custom Python agents with in-process tools, business logic, ML models |
 | **Hosted Agents (LangGraph)** | `3-hosted-agents-langgraph/` | LangGraph + Foundry Adapter | Declarative graph-based agents with visual control flow and conditional routing |
 
 One takeaway is that evaluation and red-teaming are **agent-agnostic** — they test external behavior through Responses API regardless of how hat agent was implementated. Tracing is where the **approaches differ** most, giving you progressively deeper visibility from prompt → MAF → LangGraph.
-
-## Getting Started
-
-Visit the [Workshop Guide](./labs/README.md) page to get started. You will need to use your own Azure subscription for this lab. Don't forget to tear down the resources at the end, to avoid unnecessary costs.
 
 
 ## Relevant Resources 
