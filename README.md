@@ -15,7 +15,7 @@ In this workshop, we'll look at how you can build this application with observab
 
 ## Getting Started
 
-Want to just dive in? Visit the [Workshop Guide](./labs/README.md) page to get started. But first, complete scanning the rest of this README to get more context.
+Want to just dive in? Visit the [Lab Setup](./labs/notebooks/0-setup/lab-00-setup-project.md) page to get started. But first, complete scanning the rest of this README to get more context.
 
 ## Workshop Outline
 
@@ -61,7 +61,7 @@ You'll use an early preview version of Foundry Skills and see how this allows yo
 
 You will walk away with an intuition for what the new _observe_ sub-skill does - and have a sandbox you can revisit to explore further steps in this conversation, on your own. This path is non-deterministic. We may all start with the same prompt, but our next steps will be guided by our own responses to the coding agent.
 
-Visit the [Workshop Guide](./labs/README.md) page to get started.
+Visit the [Lab Setup](./labs/notebooks/0-setup/lab-00-setup-project.md) page to get started.
 
 <br/>
 
