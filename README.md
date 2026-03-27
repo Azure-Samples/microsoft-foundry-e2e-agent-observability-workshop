@@ -4,36 +4,65 @@
 
 Want to build trustworthy agentic solutions? You need end-to-end observability and security that is built-in and not bolted-on. In this workshop, we’ll look at the Foundry Control Plane in Microsoft Foundry and go hands-on with three key features - Evaluations, Tracing and Red Teaming - and build intuition for using the “Operate” tab on the Foundry portal as a command center for monitoring our deployed solutions for insights.
 
-<br/>
 
 ## Application Scenario
 
-This workshop uses a **Contoso Travel** scenario to ground every lab in a realistic use case. Contoso Travel is a mid-size travel agency whose team of human advisors can no longer keep up with the volume of customer inquiries. They need an AI-powered travel assistant — a system of intelligent agents that can search real inventory, make personalized recommendations, and plan multi-leg trips just like their best human advisors.
+We'll use a familiar scenario across all labs, allowing us to think about features and outcomes in the context of a real-world use case. 
 
-We build a **multi-agent system** with four specialist agents:
+**Contoso Travel** is a fictitious mid-size travel agency whose team of human advisors can no longer keep up with the volume of customer inquiries. They need an AI-powered travel assistant — a system of intelligent agents that can search real inventory, make personalized recommendations, and plan multi-leg trips just like their best human advisors.
 
-- 🧑‍💼 **Concierge Agent** — the front desk, greeting customers and understanding their travel needs
-- ✈️ **Flight Agent** — searches Contoso's flight inventory across 5 route pairs (Seattle↔Paris, NYC↔London, SF↔Tokyo, Chicago↔Rome, Denver↔Cancún)
-- 🏨 **Hotel Agent** — finds hotels across 5 destination cities by star rating, price, and amenities
-- 🚗 **Car Rental Agent** — looks up rental vehicles by city, type, and availability
-
-Building the agents is only the beginning. Getting them **production-ready** requires an end-to-end workflow:
-
-- **Create** — define agents with instructions and connect them to real data via function tools
-- **Orchestrate** — compose specialist agents into a multi-agent workflow so they collaborate on complex requests
-- **Trace** — instrument the system with OpenTelemetry so you can see exactly what happens inside every interaction
-- **Evaluate** — systematically measure quality (fluency, coherence, task adherence) and safety at scale with built-in evaluators
-- **Red-Team** — stress-test with adversarial attacks (jailbreaks, encoded prompts, crescendo attacks) to find vulnerabilities before your users do
-
-Each lab walks you through one of these steps, building on the previous one, so you experience the full journey from first agent to production-ready system — and get a sandbox where you can explore new ideas (different attacks, custom evaluators, additional agents) on your own.
+Let's see how we can build an agentic implementation with observability in focus.
 
 <br/>
 
-## Implementation Approaches
+## Workshop Outline
 
-> ‼️ (Today) Please focus on the Prompt Agents path to explore key concepts. The Hosted Agents paths are _under development_ - we hope to have these ready very soon and you should be able to pull the latest updates to your forks at that time, to try these out.
+### Setup: UI-First with Foundry Portal
 
-This workshop implements the Contoso Travel scenario using **three different approaches**, so you can compare trade-offs and pick the right tool for your use case:
+This is your chance to get familiar with the new Foundry portal experience and quickstart workflow. Create a **Contoso Travel Portal** _prompt agent_ with just a few clicks - getting a deployed model and activated Application Insights resource created along the way.
+
+We can use this agent to quickly get a sense for the key observability features using the Foundry Portal - and allow you to experiment with them before writing a single line of code.
+- Tracing - try a test prompt - observe trace elements in portal
+- Evaluations - explore default metrics - create a new evaluation run
+- Red Teaming - explore risks & attacks - create a red teaming scan
+
+Then, it's time to pick a path for _prototyping_ code-first! Here, we want to take that base agent and do more complex development with it. You can pick one of two paths to follow:
+
+### Path 1: Code-First With Foundry SDK
+
+This is a **structured path** where you run notebooks in order, look at what happens in the code, and build your intuition for the various features in the Foundry SDK - with a sandbox you can use to explore them in more detail later.
+
+By the end of it, you should have built a _workflow agent_ that reflects the multi-agent solution approach using the basic Foundry SDK and APIs (no framework).
+
+
+### Path 2: Code-First With Foundry Skills 🆕
+
+This is the **experimental path** where you will go on an open-ended journey to explore the new _Foundry Skills_ capabilities to streamline your development workflow with coding agents (using GitHub Copilot chat).
+
+By the end of this journey, you should have a better intuition for the new _observe_ sub-skill - watch as the coding agent takes you from a basic agent, to building out evaluation datasets, running batch evaluations, analyzing the outcomes, building custom evaluators and more.
+
+_This path is non-determinsitic_ - while we may all start with the same initial prompt, the continuation of the journey will be customized to the conversational decisions you make, as you explore the skill further. **Your feedback here is valuable!!**
+
+<br/>
+
+## Microsoft Foundry Tools & Experiences
+
+Microsoft Foundry provides different tools and features to streamline developer experiences for both low-code and code-first developers. We have instrumented this repository with a _devcontainer_ that has all dependencies pre-installed so you can use this as a sandbox to explore any of the following later:
+
+- Foundry Portal - low-code UI experience perfect for initial planning
+- Foundry SDK - code-first experience perfect for complex prototyping
+- AI Toolkit Extension - bring low-code UI experiences into VS Code
+- Copilot for Azure Extension - bring "skills" into VS Code for coding agents
+- Azure CLI & Azure Developer CLI - command-line tools to simplify infra setup
+
+In our default paths, we prioritize _starting_ at the Foundry Portal then getting familiar with either the Foundry SDK option (traditional way) or Foundry Skills option (coding agent way) as the next step.
+
+<br/>
+
+## Future Work: Explore Hosted Agents
+
+Keep an eye on the repo for updates over the next few weeks. Our goal is to add additional paths as described below - which can explore Foundry Skills and end-to-end observability workflows for _hosted agent_ implementations for the same Contoso Travel scenario.
+
 
 | Approach | Folder | Framework | Best For |
 |----------|--------|-----------|----------|
@@ -41,43 +70,18 @@ This workshop implements the Contoso Travel scenario using **three different app
 | **Hosted Agents (MAF)** | `2-hosted-agents-maf/` | Microsoft Agent Framework | Custom Python agents with in-process tools, business logic, ML models |
 | **Hosted Agents (LangGraph)** | `3-hosted-agents-langgraph/` | LangGraph + Foundry Adapter | Declarative graph-based agents with visual control flow and conditional routing |
 
-Here's what you learn from each learning path. The key takeaway is that evaluation and red-teaming are **agent-agnostic** — they test external behavior through Responses API regardless of implementation. Tracing is where the **approaches differ** most, giving you progressively deeper visibility from prompt → MAF → LangGraph.
-
-| Approach | What You Learn |
-|----------|---------------|
-| **Prompt Agents** | The fastest path to a working agent. You define instructions and tools via the SDK, and Foundry handles execution. Great for learning the core concepts (tracing, evaluation, red teaming) without infrastructure concerns. |
-| **Hosted Agents (MAF)** | Full control over agent logic. Your Python code runs inside the agent process, giving you in-process tool execution, custom business logic, and direct database access. You learn how custom code affects observability. |
-| **Hosted Agents (LangGraph)** | Declarative control flow as a graph. Nodes are functions, edges define routing, and the graph structure itself becomes visible in traces. You learn how graph-based architectures provide the richest observability. |
-
-
-<br/>
-
-## Learning Objectives
-
-By completing this workshop, you should be able to get a better sense for the Microsoft Foundry Observability tooling and end-to-end developer workflows. Specifically, you should be able to:
-
-(Today)
-1. Navigate the Microsoft Foundry portal experience to create & manage projects
-1. Create, observe & optimize _prompt agents_ from portal or SDK
-1. Understand tracing features & workflows (for debugging or observing agent execution)
-1. Understand evaluation features & workflows (for assessing quality, safety & agentic performance)
-1. Understand red-teaming features & workflows (for adversarial testing for diverse risks & attacks)
-
-
-(Later)
-1. Create, observe & optimize _hosted agents_ from VS Code (using SDK and skills)
-We also encourage the use of this repository as a sandbox to explore "more" labs beyond the in-venue session time limits.
-1. Understand and use core developer tools (AI Toolkit, Azure Dev CLI, Foundry SDK, Foundry portal)
-
-<br/>
+One takeaway is that evaluation and red-teaming are **agent-agnostic** — they test external behavior through Responses API regardless of how hat agent was implementated. Tracing is where the **approaches differ** most, giving you progressively deeper visibility from prompt → MAF → LangGraph.
 
 ## Getting Started
 
-This workshop is setup for _self-guided learning using your own Azure subscription_. Visit the [Workshop Guide](./labs/README.md) page to get started, then follow the session outline to complete "core" labs in-venue. The repository also contains "more" labs that you can explore in your own time, later.
+Visit the [Workshop Guide](./labs/README.md) page to get started. You will need to use your own Azure subscription for this lab. Don't forget to tear down the resources at the end, to avoid unnecessary costs.
+
 
 ## Relevant Resources 
 
-The Microsoft Foundry Control Plane giving you centralized control and oversight over your AI agent fleet - from planning ("Discover") to prototype ("Build") to production ("Operate") stages of your workflow. As shown, it combines capabilities for _security, compliance, fleet management and observability_ into a unified role-aware management interface accessed through the Microsoft Foundry portal.  In this workshop, we focus mostly on the _Observability_ features (tracing, evaluations, metrics) and explore related aspects like _red teaming_ that contribute to other capabilities like Security and Compliance. Explore these resources to learn more:
+The figure below provides a great visual representation of the _Foundry Control Plane_ capabilities. It combines capabilities for _security, compliance, fleet management and observability_ into a unified role-aware management interface accessed through the Microsoft Foundry portal.  
+
+In this workshop, we focus mostly on the _Observability_ features (tracing, evaluations, metrics) and explore _red teaming_ in the context of _adversarial testing_ that aligns with both evaluations (how) and security (why) components of Foundry Control Plane. Use the linked resources to learn more about individual features:
 
 | Resource | Description |
 |----------|-------------|
