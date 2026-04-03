@@ -4,7 +4,6 @@
 
 Want to build trustworthy agentic solutions? You need end-to-end observability and security that is built-in and not bolted-on. In this workshop, we’ll look at the Foundry Control Plane in Microsoft Foundry and go hands-on with three key features - Evaluations, Tracing and Red Teaming - and build intuition for using the “Operate” tab on the Foundry portal as a command center for monitoring our deployed solutions for insights.
 
-
 ## Application Scenario
 
 We'll use a familiar scenario across all labs, allowing us to think about features and outcomes in the context of a real-world use case. 
@@ -108,6 +107,18 @@ In this workshop, we focus mostly on the _Observability_ features (tracing, eval
 | [Red Teaming Overview](https://learn.microsoft.com/en-us/azure/foundry/concepts/ai-red-teaming-agent?view=foundry) | Adversarial testing for targeted risk categories & attack strategies |
 
 ![FCP](./labs/assets/foundry-control-plane.png)
+
+## Workshop Versions
+
+
+This workshop will continue to evolve to reflect platform updates and new capabilities. Looking for the version associated with a specific event? Check out the branches below:
+
+| Date | Branch | Description |
+|:---|:---|:---|
+| Mar 27 2026 | [2026-03-mvp-summit](https://github.com/Azure-Samples/microsoft-foundry-e2e-agent-observability-workshop/tree/2026-03-mvp-summit) | Prompt agent with `observe` skill |
+| Apr 04 2026 | [2026-04-aie-europe](https://github.com/Azure-Samples/microsoft-foundry-e2e-agent-observability-workshop/tree/2026-04-aie-europe) | TBD |
+| | | |
+
 
 ## Contributing
 
