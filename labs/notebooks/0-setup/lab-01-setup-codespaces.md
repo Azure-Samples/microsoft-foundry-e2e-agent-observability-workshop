@@ -27,6 +27,11 @@
     ![Dev Env Ready](assets/27-dev-env-ready.png)
 1. Congratulations - your local env variables are set.
 
-## 3. Pick Your Code-First Path
+## 3. Choose Your Adventure
 
-Click on this [README.md](./../1-prompt-agents/README.md) to get instructions for the two code-first paths, and pick one. For _in-venue attendees_, we recommend trying the Foundry Skills path (new, preview - expect issues) to get an early intuition for how coding agents can influence your developer workflow.
+| Option | Description |
+|:---|:---|
+| [README.sdk.md](./../1-prompt-agents/README.sdk.md) | Traditional code-first path using the Microsoft Foundry SDKs and walking through code step-by-step|
+| [README.skills.md](./../1-prompt-agents/README.skills.md)| Early preview coding agents path using the "observe" Foundry Skills to drive the _observe-optimize_ loop |
+
+Once you've completed one path, you are welcome to return to this step and try the other. We suggest trying the Foundry Skills path first, to get an early intuition for how coding agents and skills can accelerate your development workflow in future.
