@@ -15,6 +15,25 @@
 
 ## 2. Run Setup-Env Script
 
+_If you are in a multi-tenant situation, do this first_
+
+```bash
+# Set default tenant (used for login)
+az login --tenant <TENANT_ID>
+
+# Set default subscription
+az account set --subscription <SUBSCRIPTION_NAME_OR_ID>
+
+#Verify with
+az account show
+```
+
+_Also check that the AI Toolkit and Azure extensions for VS Code are using the right tenants_.
+
+1. Click Azure extension icon - look at Accounts & Tenants tab and ensure only 1 is checked.
+1. Click the AITK extension icon - look at My Resources and ensure the default Foundry project is set.
+
+
 1. In the VS Code terminal, run this command:
 
     ```bash

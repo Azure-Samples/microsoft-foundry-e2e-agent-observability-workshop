@@ -44,13 +44,11 @@ We'll achieve this using the Microsoft Foundry platform tools and workflows. By 
 |:---|:---|:---|
 | 1. | [Infrastructure Setup](./labs/notebooks/0-setup/lab-00-setup-project.md) | Create a new Foundry project using the Microsoft Foundry Portal |
 | 2. | [Dev Environment Setup](./labs/notebooks/0-setup/lab-01-setup-codespaces.md) | Fork rep, launch Github Codespaces and configure .env |
-| | | |
-| | | |
-| | | |
-| | | |
+| 3. | [Observe & Optimize with Foundry Skills](./labs/notebooks/1-prompt-agents/README.skills.md)| Create dataset, run evals, analyze results, (recommend optimizations) |
+| 4. | [Build & Observe with Foundry SDK](./labs/notebooks/1-prompt-agents/README.sdk.md)| Create agent, evaluate, trace, and run red-team scans - code-first |
 | | | |
 
-
+Steps 3 and 4 are each stand-alone paths for a 60-minute workshop. Pick one to focus on first, then return and do the other if time permits.
 
 <br/>
 
